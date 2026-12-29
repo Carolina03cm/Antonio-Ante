@@ -78,10 +78,22 @@
                         <div class="p-3 bg-light rounded-3 border">
                             {{ form.foto }}
                             <div class="mt-3" id="profilePhotoPreviewWrap" {% if not perfil.foto %}hidden{% endif %}>
-                                <span class="form-text d-block mb-2">Vista previa de la foto seleccionada</span>
+                                <span class="form-text d-block mb-2" id="profilePhotoPreviewLabel">Foto actual</span>
                                 <a id="profilePhotoPreviewLink" href="{% if perfil.foto %}{{ perfil.foto.url }}{% endif %}" target="_blank" rel="noopener noreferrer" title="Abrir foto en tamaño completo">
                                     <img id="profilePhotoPreviewLarge" src="{% if perfil.foto %}{{ perfil.foto.url }}{% endif %}" alt="Vista previa de foto de perfil" style="width: 140px;height: 140px;object-fit: cover;border-radius: 50%;border: 3px solid #18396D;">
                                 </a>
+                                <div class="profile-photo-cropper mt-3" id="profilePhotoCropper" hidden>
+                                    <div class="profile-photo-crop-frame">
+                                        <canvas id="profilePhotoCropCanvas" width="768" height="768" role="img" aria-label="Vista previa del recorte cuadrado de la foto"></canvas>
+                                    </div>
+                                    <p class="small text-muted mt-2 mb-2">Arrastra la foto para acomodarla dentro del marco.</p>
+                                    <label class="form-label small fw-semibold mb-1" for="profilePhotoZoom">Acercar o alejar</label>
+                                    <input class="form-range" type="range" id="profilePhotoZoom" min="1" max="3" step="0.01" value="1">
+                                    <button class="btn btn-sm btn-outline-secondary mt-1" type="button" id="profilePhotoResetCrop">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Restablecer encuadre
+                                    </button>
+                                    <p class="small text-danger mt-2 mb-0" id="profilePhotoCropStatus" role="alert" hidden></p>
+                                </div>
                             </div>
                             <div class="form-text mt-1">
                                 Si no subes una foto o la eliminas, el sistema generará automáticamente tu avatar con tus iniciales.
@@ -126,20 +138,161 @@ document.addEventListener('DOMContentLoaded', () => {
     const preview = document.getElementById('profilePhotoPreviewLarge');
     const link = document.getElementById('profilePhotoPreviewLink');
     const wrap = document.getElementById('profilePhotoPreviewWrap');
-    if (!input || !preview || !link || !wrap) return;
+    const previewLabel = document.getElementById('profilePhotoPreviewLabel');
+    const cropper = document.getElementById('profilePhotoCropper');
+    const canvas = document.getElementById('profilePhotoCropCanvas');
+    const zoomInput = document.getElementById('profilePhotoZoom');
+    const resetButton = document.getElementById('profilePhotoResetCrop');
+    const form = input && input.closest('form');
+    if (!input || !preview || !link || !wrap || !cropper || !canvas || !zoomInput || !form) return;
+
+    const context = canvas.getContext('2d');
+    const size = canvas.width;
+    let image = null;
     let currentUrl = null;
+    let zoom = 1;
+    let drawX = 0;
+    let drawY = 0;
+    let drawWidth = 0;
+    let drawHeight = 0;
+    let dragPoint = null;
+    let cropReady = false;
+
+    function clampPosition() {
+        drawX = Math.min(0, Math.max(size - drawWidth, drawX));
+        drawY = Math.min(0, Math.max(size - drawHeight, drawY));
+    }
+
+    function drawCrop() {
+        if (!image) return;
+        const baseScale = Math.max(size / image.naturalWidth, size / image.naturalHeight);
+        drawWidth = image.naturalWidth * baseScale * zoom;
+        drawHeight = image.naturalHeight * baseScale * zoom;
+        clampPosition();
+        context.clearRect(0, 0, size, size);
+        context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+    }
+
+    function resetCrop() {
+        if (!image) return;
+        zoom = 1;
+        zoomInput.value = '1';
+        const baseScale = Math.max(size / image.naturalWidth, size / image.naturalHeight);
+        drawWidth = image.naturalWidth * baseScale;
+        drawHeight = image.naturalHeight * baseScale;
+        drawX = (size - drawWidth) / 2;
+        drawY = (size - drawHeight) / 2;
+        drawCrop();
+    }
+
     input.addEventListener('change', () => {
         const file = input.files && input.files[0];
         if (!file) return;
         if (!file.type.startsWith('image/')) { input.value = ''; return; }
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = URL.createObjectURL(file);
-        preview.src = currentUrl;
-        link.href = currentUrl;
+        image = new Image();
+        image.onload = () => {
+            cropper.hidden = false;
+            link.hidden = true;
+            wrap.hidden = false;
+            previewLabel.textContent = 'Ajusta tu foto de perfil';
+            resetCrop();
+        };
+        image.onerror = () => {
+            input.value = '';
+            image = null;
+        };
+        image.src = currentUrl;
+        cropReady = false;
         wrap.hidden = false;
         const checkbox = document.getElementById('id_eliminar_foto');
         if (checkbox) checkbox.checked = false;
     });
+
+    zoomInput.addEventListener('input', () => {
+        if (!image) return;
+        const oldWidth = drawWidth;
+        const oldHeight = drawHeight;
+        const centerX = drawX + oldWidth / 2;
+        const centerY = drawY + oldHeight / 2;
+        zoom = Number(zoomInput.value);
+        const baseScale = Math.max(size / image.naturalWidth, size / image.naturalHeight);
+        drawWidth = image.naturalWidth * baseScale * zoom;
+        drawHeight = image.naturalHeight * baseScale * zoom;
+        drawX = centerX - drawWidth / 2;
+        drawY = centerY - drawHeight / 2;
+        drawCrop();
+    });
+
+    canvas.addEventListener('pointerdown', (event) => {
+        if (!image) return;
+        canvas.setPointerCapture(event.pointerId);
+        dragPoint = { x: event.clientX, y: event.clientY };
+        canvas.classList.add('is-dragging');
+    });
+    canvas.addEventListener('pointermove', (event) => {
+        if (!dragPoint) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = size / rect.width;
+        drawX += (event.clientX - dragPoint.x) * scale;
+        drawY += (event.clientY - dragPoint.y) * scale;
+        dragPoint = { x: event.clientX, y: event.clientY };
+        drawCrop();
+    });
+    const stopDragging = () => {
+        dragPoint = null;
+        canvas.classList.remove('is-dragging');
+    };
+    canvas.addEventListener('pointerup', stopDragging);
+    canvas.addEventListener('pointercancel', stopDragging);
+    if (resetButton) resetButton.addEventListener('click', resetCrop);
+
+    form.addEventListener('submit', async (event) => {
+        if (!image || cropReady) return;
+        event.preventDefault();
+        const status = document.getElementById('profilePhotoCropStatus');
+        const submitter = event.submitter;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.88));
+        if (!blob) {
+            if (status) {
+                status.textContent = 'No se pudo preparar el recorte. Intenta seleccionar la foto nuevamente.';
+                status.hidden = false;
+            }
+            return;
+        }
+        const originalName = (input.files[0].name.split(/[\\/]/).pop() || 'perfil').replace(/\.[^.]+$/, '');
+        const extension = blob.type === 'image/webp' ? 'webp' : 'png';
+        const croppedFile = new File([blob], `${originalName}-perfil.${extension}`, {
+            type: blob.type || 'image/png',
+            lastModified: Date.now()
+        });
+        const transfer = new DataTransfer();
+        transfer.items.add(croppedFile);
+        input.files = transfer.files;
+        cropReady = true;
+        if (submitter) form.requestSubmit(submitter);
+        else form.requestSubmit();
+    });
 });
 </script>
+<style>
+.profile-photo-crop-frame {
+    width: min(100%, 280px);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 2px solid #18396d;
+    border-radius: 12px;
+    background: #0f172a;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .15);
+}
+.profile-photo-crop-frame canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+.profile-photo-crop-frame canvas.is-dragging { cursor: grabbing; }
+</style>
 {% endblock %}
