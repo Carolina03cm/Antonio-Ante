@@ -86,9 +86,11 @@
                                     <div class="profile-photo-crop-frame">
                                         <canvas id="profilePhotoCropCanvas" width="768" height="768" role="img" aria-label="Vista previa del recorte cuadrado de la foto"></canvas>
                                     </div>
-                                    <p class="small text-muted mt-2 mb-2">Arrastra la foto para acomodarla dentro del marco.</p>
-                                    <label class="form-label small fw-semibold mb-1" for="profilePhotoZoom">Acercar o alejar</label>
-                                    <input class="form-range" type="range" id="profilePhotoZoom" min="1" max="3" step="0.01" value="1">
+                                    <p class="small text-muted mt-2 mb-2">Mueve la foto con un dedo y pellizca con dos dedos para acercar o alejar. El recorte será circular.</p>
+                                    <div class="profile-photo-zoom-controls">
+                                        <label class="form-label small fw-semibold mb-1" for="profilePhotoZoom">Acercar o alejar</label>
+                                        <input class="form-range" type="range" id="profilePhotoZoom" min="1" max="3" step="0.01" value="1">
+                                    </div>
                                     <button class="btn btn-sm btn-outline-secondary mt-1" type="button" id="profilePhotoResetCrop">
                                         <i class="bi bi-arrow-counterclockwise me-1"></i>Restablecer encuadre
                                     </button>
@@ -156,6 +158,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let drawWidth = 0;
     let drawHeight = 0;
     let dragPoint = null;
+    let pinchState = null;
+    const activePointers = new Map();
     let cropReady = false;
 
     function clampPosition() {
@@ -171,6 +175,18 @@ document.addEventListener('DOMContentLoaded', () => {
         clampPosition();
         context.clearRect(0, 0, size, size);
         context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+        context.save();
+        context.fillStyle = 'rgba(15, 23, 42, 0.58)';
+        context.beginPath();
+        context.rect(0, 0, size, size);
+        context.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2, true);
+        context.fill('evenodd');
+        context.beginPath();
+        context.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2);
+        context.lineWidth = 5;
+        context.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        context.stroke();
+        context.restore();
     }
 
     function resetCrop() {
@@ -228,21 +244,62 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.addEventListener('pointerdown', (event) => {
         if (!image) return;
         canvas.setPointerCapture(event.pointerId);
-        dragPoint = { x: event.clientX, y: event.clientY };
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (activePointers.size === 1) {
+            dragPoint = { x: event.clientX, y: event.clientY };
+            pinchState = null;
+        } else if (activePointers.size === 2) {
+            const points = Array.from(activePointers.values());
+            const rect = canvas.getBoundingClientRect();
+            const scale = size / rect.width;
+            const centerX = ((points[0].x + points[1].x) / 2 - rect.left) * scale;
+            const centerY = ((points[0].y + points[1].y) / 2 - rect.top) * scale;
+            pinchState = {
+                distance: Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y),
+                zoom,
+                focusX: (centerX - drawX) / drawWidth,
+                focusY: (centerY - drawY) / drawHeight
+            };
+            dragPoint = null;
+        }
         canvas.classList.add('is-dragging');
     });
     canvas.addEventListener('pointermove', (event) => {
-        if (!dragPoint) return;
+        if (!activePointers.has(event.pointerId)) return;
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         const rect = canvas.getBoundingClientRect();
         const scale = size / rect.width;
+        if (activePointers.size === 2 && pinchState) {
+            const points = Array.from(activePointers.values());
+            const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+            const centerX = ((points[0].x + points[1].x) / 2 - rect.left) * scale;
+            const centerY = ((points[0].y + points[1].y) / 2 - rect.top) * scale;
+            zoom = Math.max(1, Math.min(3, pinchState.zoom * distance / Math.max(pinchState.distance, 1)));
+            zoomInput.value = String(zoom);
+            const baseScale = Math.max(size / image.naturalWidth, size / image.naturalHeight);
+            drawWidth = image.naturalWidth * baseScale * zoom;
+            drawHeight = image.naturalHeight * baseScale * zoom;
+            drawX = centerX - pinchState.focusX * drawWidth;
+            drawY = centerY - pinchState.focusY * drawHeight;
+            drawCrop();
+            return;
+        }
+        if (!dragPoint) return;
         drawX += (event.clientX - dragPoint.x) * scale;
         drawY += (event.clientY - dragPoint.y) * scale;
         dragPoint = { x: event.clientX, y: event.clientY };
         drawCrop();
     });
-    const stopDragging = () => {
-        dragPoint = null;
-        canvas.classList.remove('is-dragging');
+    const stopDragging = (event) => {
+        activePointers.delete(event.pointerId);
+        pinchState = null;
+        if (activePointers.size === 1) {
+            const remaining = Array.from(activePointers.values())[0];
+            dragPoint = { x: remaining.x, y: remaining.y };
+        } else {
+            dragPoint = null;
+        }
+        if (activePointers.size === 0) canvas.classList.remove('is-dragging');
     };
     canvas.addEventListener('pointerup', stopDragging);
     canvas.addEventListener('pointercancel', stopDragging);
@@ -253,7 +310,11 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         const status = document.getElementById('profilePhotoCropStatus');
         const submitter = event.submitter;
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.88));
+        const outputCanvas = document.createElement('canvas');
+        outputCanvas.width = size;
+        outputCanvas.height = size;
+        outputCanvas.getContext('2d').drawImage(image, drawX, drawY, drawWidth, drawHeight);
+        const blob = await new Promise(resolve => outputCanvas.toBlob(resolve, 'image/webp', 0.88));
         if (!blob) {
             if (status) {
                 status.textContent = 'No se pudo preparar el recorte. Intenta seleccionar la foto nuevamente.';
@@ -282,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
     aspect-ratio: 1;
     overflow: hidden;
     border: 2px solid #18396d;
-    border-radius: 12px;
+    border-radius: 50%;
     background: #0f172a;
     box-shadow: 0 4px 14px rgba(15, 23, 42, .15);
 }
@@ -294,5 +355,9 @@ document.addEventListener('DOMContentLoaded', () => {
     touch-action: none;
 }
 .profile-photo-crop-frame canvas.is-dragging { cursor: grabbing; }
+@media (max-width: 767.98px) {
+    .profile-photo-crop-frame { width: min(72vw, 280px); }
+    .profile-photo-zoom-controls { display: none; }
+}
 </style>
 {% endblock %}
