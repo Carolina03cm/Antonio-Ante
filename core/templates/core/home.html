@@ -759,11 +759,11 @@
                 <div class="gallery-photo-frame">
                     <div class="gallery-photo-container">
                         {% if f.imagen %}
-                            <a href="{{ f.imagen.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir fotografía: {{ f.titulo }}">
+                            <a class="gallery-preview-link" href="{{ f.imagen.url }}" data-watermarked-preview data-image-title="{{ f.titulo }}" aria-label="Abrir fotografía: {{ f.titulo }}">
                                 <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy" decoding="async">
                             </a>
                         {% else %}
-                            <a href="{% static 'img/galeria_civica.jpg' %}" target="_blank" rel="noopener noreferrer" aria-label="Abrir fotografía: {{ f.titulo }}">
+                            <a class="gallery-preview-link" href="{% static 'img/galeria_civica.webp' %}" data-watermarked-preview data-image-title="{{ f.titulo }}" aria-label="Abrir fotografía: {{ f.titulo }}">
                                 <img src="{% static 'img/galeria_civica.webp' %}" alt="{{ f.titulo }}" loading="lazy" decoding="async">
                             </a>
                         {% endif %}

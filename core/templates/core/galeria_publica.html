@@ -40,7 +40,7 @@
                 <div class="col-6 col-lg-4 col-xl-3">
                     <article class="gallery-photo-frame h-100">
                         <a class="gallery-photo-container d-block" href="{{ foto.imagen.url }}"
-                           target="_blank" rel="noopener noreferrer"
+                           data-watermarked-preview data-image-title="{{ foto.titulo }}"
                            aria-label="Abrir fotografía: {{ foto.titulo }}">
                             <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" loading="lazy" decoding="async">
                         </a>

@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Estilos de Alto Nivel del Proyecto -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
     
     {% block extra_css %}{% endblock %}
 </head>
@@ -307,6 +307,22 @@
         </div>
     </footer>
 
+    <div class="modal fade watermarked-image-modal" id="watermarkedImageModal" tabindex="-1" aria-labelledby="watermarkedImageTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header border-0 py-2">
+                    <h2 class="modal-title fs-6 text-white" id="watermarkedImageTitle">Fotografía institucional</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar imagen"></button>
+                </div>
+                <div class="modal-body text-center pt-0">
+                    <div class="watermarked-preview-frame institutional-watermark">
+                        <img id="watermarkedPreviewImage" src="" alt="" decoding="async">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap 5.3 Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
@@ -324,6 +340,23 @@
     <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const imageModalElement = document.getElementById('watermarkedImageModal');
+            const previewImage = document.getElementById('watermarkedPreviewImage');
+            const previewTitle = document.getElementById('watermarkedImageTitle');
+            const imageModal = imageModalElement ? bootstrap.Modal.getOrCreateInstance(imageModalElement) : null;
+            document.addEventListener('click', (event) => {
+                const imageLink = event.target.closest('[data-watermarked-preview]');
+                if (!imageLink || !imageModal || !previewImage) return;
+                event.preventDefault();
+                previewImage.src = imageLink.href;
+                previewImage.alt = imageLink.dataset.imageTitle || imageLink.querySelector('img')?.alt || 'Fotografía institucional';
+                if (previewTitle) previewTitle.textContent = imageLink.dataset.imageTitle || 'Fotografía institucional';
+                imageModal.show();
+            });
+            if (imageModalElement && previewImage) {
+                imageModalElement.addEventListener('hidden.bs.modal', () => previewImage.removeAttribute('src'));
+            }
+
             const languageButton = document.getElementById('languageToggle');
             const languagePopover = document.getElementById('languagePopover');
             const themeButton = document.getElementById('themeToggle');
