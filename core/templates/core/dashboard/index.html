@@ -276,7 +276,9 @@
                     {% for foto in ultimas_fotos %}
                     <div class="list-group-item d-flex align-items-center gap-3">
                         {% if foto.imagen %}
-                        <img src="{{ foto.imagen.url }}" alt="" class="dashboard-recent-photo">
+                        <span class="dashboard-photo-watermark institutional-watermark institutional-watermark-compact">
+                            <img src="{{ foto.imagen.url }}" alt="" class="dashboard-recent-photo" loading="lazy" decoding="async">
+                        </span>
                         {% else %}
                         <span class="dashboard-recent-photo-placeholder"><i class="bi bi-image"></i></span>
                         {% endif %}
@@ -341,6 +343,7 @@
 .dashboard-pending-action { min-height: 44px; white-space: nowrap; }
 .dashboard-all-clear { padding: 0.8rem 1rem; border: 1px solid #bbf7d0; border-radius: 10px; background: #f0fdf4; color: #166534; }
 .dashboard-recent-photo, .dashboard-recent-photo-placeholder { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 10px; object-fit: cover; background: #eaf0fb; color: #18396D; display: grid; place-items: center; }
+.dashboard-photo-watermark { display: block; width: 52px; height: 52px; flex: 0 0 52px; overflow: hidden; border-radius: 10px; }
 @media (max-width: 575.98px) {
     .dashboard-pending-banner { align-items: flex-start; flex-wrap: wrap; padding: 1rem; }
     .dashboard-pending-banner > div:nth-child(2) { flex-basis: calc(100% - 64px); }

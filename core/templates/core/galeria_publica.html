@@ -42,7 +42,7 @@
                         <a class="gallery-photo-container d-block" href="{{ foto.imagen.url }}"
                            target="_blank" rel="noopener noreferrer"
                            aria-label="Abrir fotografía: {{ foto.titulo }}">
-                            <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" loading="lazy">
+                            <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" loading="lazy" decoding="async">
                         </a>
                         <div class="gallery-photo-caption">
                             <h2 class="gallery-photo-title">{{ foto.titulo }}</h2>

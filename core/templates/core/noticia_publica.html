@@ -23,7 +23,9 @@
                 </header>
 
                 {% if noticia.imagen %}
-                <img class="public-news-image" src="{{ noticia.imagen.url }}" alt="Imagen del comunicado: {{ noticia.titulo }}">
+                <a class="public-news-image-link institutional-watermark" href="{{ noticia.imagen.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir imagen del comunicado: {{ noticia.titulo }}">
+                    <img class="public-news-image" src="{{ noticia.imagen.url }}" alt="Imagen del comunicado: {{ noticia.titulo }}" decoding="async" fetchpriority="high">
+                </a>
                 {% endif %}
 
                 <div class="public-news-body">

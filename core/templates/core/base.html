@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Estilos de Alto Nivel del Proyecto -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
     
     {% block extra_css %}{% endblock %}
 </head>
@@ -71,9 +71,23 @@
                 </a>
 
                 <!-- Botón Hamburguesa Móvil -->
-                <button class="navbar-toggler border-0 p-1 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarInstitutionalContent" aria-controls="navbarInstitutionalContent" aria-expanded="false" aria-label="Abrir menú de navegación">
-                    <i class="bi bi-list fs-1 text-primary"></i>
-                </button>
+                <div class="header-icon-tools">
+                    <button class="header-icon-button" type="button" id="themeToggle" aria-label="Activar modo oscuro" title="Modo oscuro">
+                        <i class="bi bi-moon-fill" aria-hidden="true"></i>
+                    </button>
+                    <div class="language-icon-wrap">
+                        <button class="header-icon-button" type="button" id="languageToggle" aria-label="Traducir página" title="Traducir página" aria-expanded="false" aria-controls="languagePopover">
+                            <i class="bi bi-globe2" aria-hidden="true"></i>
+                        </button>
+                        <div class="language-popover" id="languagePopover" hidden>
+                            <div class="gtranslate_wrapper" aria-label="Idiomas disponibles"></div>
+                            <div class="language-options" id="languageOptions" role="listbox" aria-label="Seleccionar idioma"></div>
+                        </div>
+                    </div>
+                    <button class="navbar-toggler header-icon-button header-menu-button" type="button" data-bs-toggle="collapse" data-bs-target="#navbarInstitutionalContent" aria-controls="navbarInstitutionalContent" aria-expanded="false" aria-label="Abrir menú de navegación" title="Menú">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                </div>
 
                 <!-- Menú de Enlaces -->
                 <div class="collapse navbar-collapse" id="navbarInstitutionalContent">
@@ -205,7 +219,7 @@
                 <!-- Columna 1: Identidad -->
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="{% static 'img/logo_antonio_ante.jpg' %}" alt="Escudo Oficial EEB Antonio Ante" class="footer-logo-img">
+                        <img src="{% static 'img/logo_antonio_ante.jpg' %}" alt="Escudo Oficial EEB Antonio Ante" class="footer-logo-img" loading="lazy" decoding="async">
                         <div>
                             <h5 class="text-white fw-bold mb-0">EEB ANTONIO ANTE</h5>
                             <span class="text-danger small fw-semibold text-uppercase">Educación Básica Fiscal</span>
@@ -298,6 +312,93 @@
 
     <!-- JavaScript del Proyecto -->
     <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- Selector de idioma para traducir el contenido del sitio -->
+    <script>
+        window.gtranslateSettings = {
+            default_language: 'es',
+            languages: ['es', 'en', 'fr', 'de'],
+            wrapper_selector: '.gtranslate_wrapper'
+        };
+    </script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const languageButton = document.getElementById('languageToggle');
+            const languagePopover = document.getElementById('languagePopover');
+            const themeButton = document.getElementById('themeToggle');
+            const languageOptions = document.getElementById('languageOptions');
+            const languageWidget = document.querySelector('.gtranslate_wrapper');
+            const languageCodes = { es: 'ES', en: 'US', fr: 'FR', de: 'DE' };
+            function populateLanguageOptions() {
+                const select = languageWidget && languageWidget.querySelector('select');
+                if (!select || !languageOptions || languageOptions.dataset.ready === 'true') return;
+                Array.from(select.options).filter(option => option.value).forEach(option => {
+                    const lang = option.value.split('|').pop().toLowerCase();
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'language-option';
+                    button.setAttribute('role', 'option');
+                    button.setAttribute('aria-selected', String(select.value === option.value));
+                    const code = document.createElement('span');
+                    code.className = 'language-option-code';
+                    code.textContent = languageCodes[lang] || lang.toUpperCase();
+                    const label = document.createElement('span');
+                    label.textContent = option.textContent.trim();
+                    button.append(code, label);
+                    button.addEventListener('click', () => {
+                        select.value = option.value;
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                        languagePopover.hidden = true;
+                        languageButton.setAttribute('aria-expanded', 'false');
+                    });
+                    languageOptions.appendChild(button);
+                });
+                if (languageOptions.children.length) languageOptions.dataset.ready = 'true';
+            }
+            populateLanguageOptions();
+            if (languageWidget) {
+                new MutationObserver(populateLanguageOptions).observe(languageWidget, { childList: true, subtree: true });
+            }
+            if (languageButton && languagePopover) {
+                languageButton.addEventListener('click', () => {
+                    const isOpen = !languagePopover.hidden;
+                    languagePopover.hidden = isOpen;
+                    languageButton.setAttribute('aria-expanded', String(!isOpen));
+                });
+                document.addEventListener('click', (event) => {
+                    if (!event.target.closest('.language-icon-wrap')) {
+                        languagePopover.hidden = true;
+                        languageButton.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        languagePopover.hidden = true;
+                        languageButton.setAttribute('aria-expanded', 'false');
+                        languageButton.focus();
+                    }
+                });
+            }
+            if (themeButton) {
+                const savedTheme = localStorage.getItem('antonio-ante-theme');
+                const themeIcon = themeButton.querySelector('i');
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('site-dark-mode');
+                    themeButton.setAttribute('aria-label', 'Activar modo claro');
+                    themeButton.setAttribute('title', 'Modo claro');
+                    if (themeIcon) themeIcon.className = 'bi bi-sun-fill';
+                }
+                themeButton.addEventListener('click', () => {
+                    const isDark = document.body.classList.toggle('site-dark-mode');
+                    localStorage.setItem('antonio-ante-theme', isDark ? 'dark' : 'light');
+                    themeButton.setAttribute('aria-label', isDark ? 'Activar modo claro' : 'Activar modo oscuro');
+                    themeButton.setAttribute('title', isDark ? 'Modo claro' : 'Modo oscuro');
+                    if (themeIcon) themeIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+                });
+            }
+        });
+    </script>
     
     {% block extra_js %}{% endblock %}
 </body>

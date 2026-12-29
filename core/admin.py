@@ -1,5 +1,7 @@
 from django.contrib import admin
+from django.db import models
 from django.utils.html import format_html
+from .forms import OptimizedImageField
 from .models import (
     NoticiaComunicado, FotoGaleria, DocentePersonal, MensajeContacto,
     PerfilUsuario, CifrasInstitucionales, OfertaAcademica,
@@ -10,8 +12,14 @@ admin.site.site_header = "EEB Antonio Ante • Administración"
 admin.site.site_title = "EEB Antonio Ante"
 admin.site.index_title = "Panel de Administración Institucional"
 
+class OptimizeImageUploadsAdminMixin:
+    formfield_overrides = {
+        models.ImageField: {'form_class': OptimizedImageField},
+    }
+
+
 @admin.register(PerfilUsuario)
-class PerfilUsuarioAdmin(admin.ModelAdmin):
+class PerfilUsuarioAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
     list_display = ('user', 'nombres', 'apellidos', 'cedula', 'rol', 'debe_cambiar_password')
     list_filter = ('rol', 'debe_cambiar_password')
     search_fields = ('user__username', 'nombres', 'apellidos', 'cedula')
@@ -28,7 +36,7 @@ class CifrasInstitucionalesAdmin(admin.ModelAdmin):
         return False
 
 @admin.register(NoticiaComunicado)
-class NoticiaComunicadoAdmin(admin.ModelAdmin):
+class NoticiaComunicadoAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
     list_display = ('titulo', 'tipo', 'destacado', 'fecha_publicacion', 'autor')
     list_filter = ('tipo', 'destacado', 'fecha_publicacion')
     search_fields = ('titulo', 'resumen', 'contenido')
@@ -37,7 +45,7 @@ class NoticiaComunicadoAdmin(admin.ModelAdmin):
     ordering = ('-fecha_publicacion',)
 
 @admin.register(FotoGaleria)
-class FotoGaleriaAdmin(admin.ModelAdmin):
+class FotoGaleriaAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
     list_display = ('titulo', 'categoria', 'activa', 'fecha_subida', 'miniatura')
     list_filter = ('categoria', 'activa', 'fecha_subida')
     search_fields = ('titulo', 'descripcion')
@@ -50,7 +58,7 @@ class FotoGaleriaAdmin(admin.ModelAdmin):
     miniatura.short_description = 'Vista previa'
 
 @admin.register(DocentePersonal)
-class DocentePersonalAdmin(admin.ModelAdmin):
+class DocentePersonalAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
     list_display = ('foto_miniatura', 'apellidos', 'nombres', 'cargo', 'jornada', 'area', 'orden', 'activo')
     list_filter = ('jornada', 'activo')
     search_fields = ('nombres', 'apellidos', 'cargo', 'area')
@@ -85,7 +93,7 @@ class MensajeContactoAdmin(admin.ModelAdmin):
         return False
 
 @admin.register(OfertaAcademica)
-class OfertaAcademicaAdmin(admin.ModelAdmin):
+class OfertaAcademicaAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
     list_display = ('nivel', 'actualizada')
     list_editable = ()
     fields = ('nivel', 'imagen', 'actualizada')

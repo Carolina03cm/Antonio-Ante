@@ -18,8 +18,10 @@
                     <!-- Foto / Avatar Actual -->
                     <div class="position-relative">
                         {% if perfil.foto %}
-                            <img src="{{ perfil.foto.url }}" alt="{{ perfil.nombre_completo }}" 
+                            <a href="{{ perfil.foto.url }}" target="_blank" rel="noopener noreferrer" title="Abrir foto de perfil en tamaño completo">
+                            <img id="profilePhotoPreview" src="{{ perfil.foto.url }}" alt="{{ perfil.nombre_completo }}" 
                                  style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; border: 3px solid #18396D; box-shadow: 0 4px 12px rgba(24,57,109,0.2);">
+                            </a>
                         {% else %}
                             <div style="width: 90px; height: 90px; border-radius: 50%; background: #18396D; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 2rem; box-shadow: 0 4px 12px rgba(24,57,109,0.2);">
                                 {{ perfil.iniciales }}
@@ -75,6 +77,12 @@
                         </label>
                         <div class="p-3 bg-light rounded-3 border">
                             {{ form.foto }}
+                            <div class="mt-3" id="profilePhotoPreviewWrap" {% if not perfil.foto %}hidden{% endif %}>
+                                <span class="form-text d-block mb-2">Vista previa de la foto seleccionada</span>
+                                <a id="profilePhotoPreviewLink" href="{% if perfil.foto %}{{ perfil.foto.url }}{% endif %}" target="_blank" rel="noopener noreferrer" title="Abrir foto en tamaño completo">
+                                    <img id="profilePhotoPreviewLarge" src="{% if perfil.foto %}{{ perfil.foto.url }}{% endif %}" alt="Vista previa de foto de perfil" style="width: 140px;height: 140px;object-fit: cover;border-radius: 50%;border: 3px solid #18396D;">
+                                </a>
+                            </div>
                             <div class="form-text mt-1">
                                 Si no subes una foto o la eliminas, el sistema generará automáticamente tu avatar con tus iniciales.
                             </div>
@@ -112,4 +120,26 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('id_foto');
+    const preview = document.getElementById('profilePhotoPreviewLarge');
+    const link = document.getElementById('profilePhotoPreviewLink');
+    const wrap = document.getElementById('profilePhotoPreviewWrap');
+    if (!input || !preview || !link || !wrap) return;
+    let currentUrl = null;
+    input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { input.value = ''; return; }
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
+        currentUrl = URL.createObjectURL(file);
+        preview.src = currentUrl;
+        link.href = currentUrl;
+        wrap.hidden = false;
+        const checkbox = document.getElementById('id_eliminar_foto');
+        if (checkbox) checkbox.checked = false;
+    });
+});
+</script>
 {% endblock %}

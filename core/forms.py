@@ -2,10 +2,29 @@ import unicodedata
 import re
 from django import forms
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import UploadedFile
+from .image_optimization import optimize_uploaded_image
 from .models import (
     NoticiaComunicado, FotoGaleria, DocentePersonal, MensajeContacto,
     PerfilUsuario, CifrasInstitucionales,
 )
+
+
+class OptimizedImageField(forms.ImageField):
+    """Compress uploaded photos while leaving existing files untouched."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault(
+            'help_text',
+            'La foto se optimiza automáticamente al subirla para cargar más rápido.',
+        )
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        cleaned = super().clean(data, initial)
+        if isinstance(cleaned, UploadedFile):
+            return optimize_uploaded_image(cleaned)
+        return cleaned
 
 def limpiar_texto(texto):
     if not texto:
@@ -39,6 +58,7 @@ class NoticiaComunicadoForm(forms.ModelForm):
     class Meta:
         model = NoticiaComunicado
         fields = ['titulo', 'tipo', 'resumen', 'contenido', 'imagen', 'destacado']
+        field_classes = {'imagen': OptimizedImageField}
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Convocatoria a Padres de Familia'}),
             'tipo': forms.Select(attrs={'class': 'form-select'}),
@@ -53,6 +73,7 @@ class FotoGaleriaForm(forms.ModelForm):
     class Meta:
         model = FotoGaleria
         fields = ['titulo', 'categoria', 'imagen', 'descripcion', 'activa']
+        field_classes = {'imagen': OptimizedImageField}
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Acto Cívico de Juramento'}),
             'categoria': forms.Select(attrs={'class': 'form-select'}),
@@ -90,6 +111,7 @@ class DocentePersonalForm(forms.ModelForm):
     class Meta:
         model = DocentePersonal
         fields = ['nombres', 'apellidos', 'cargo', 'foto', 'orden', 'activo']
+        field_classes = {'foto': OptimizedImageField}
         labels = {'cargo': 'Detalle del cargo o curso (opcional)'}
         help_texts = {'cargo': 'Indica el curso de tutoría u otra responsabilidad si hace falta.'}
         widgets = {
@@ -230,7 +252,7 @@ class UsuarioCrearForm(forms.Form):
     rol = forms.ChoiceField(label='Rol y Permisos', choices=PerfilUsuario.ROLES_CHOICES, initial='docente', widget=forms.Select(attrs={
         'class': 'form-select'
     }))
-    foto = forms.ImageField(label='Fotografía de Perfil (Opcional)', required=False, widget=forms.ClearableFileInput(attrs={
+    foto = OptimizedImageField(label='Fotografía de Perfil (Opcional)', required=False, widget=forms.ClearableFileInput(attrs={
         'class': 'form-control'
     }))
 
@@ -291,7 +313,7 @@ class UsuarioEditarForm(forms.Form):
     cedula = forms.CharField(label='Número de Cédula', max_length=15, widget=forms.TextInput(attrs={'class': 'form-control'}))
     email = forms.EmailField(label='Correo Electrónico', required=False, widget=forms.EmailInput(attrs={'class': 'form-control'}))
     rol = forms.ChoiceField(label='Rol y Permisos', choices=PerfilUsuario.ROLES_CHOICES, widget=forms.Select(attrs={'class': 'form-select'}))
-    foto = forms.ImageField(label='Fotografía de Perfil', required=False, widget=forms.ClearableFileInput(attrs={'class': 'form-control'}))
+    foto = OptimizedImageField(label='Fotografía de Perfil', required=False, widget=forms.ClearableFileInput(attrs={'class': 'form-control'}))
     activo = forms.BooleanField(label='Usuario Activo', required=False, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}))
 
 
@@ -300,7 +322,7 @@ class PerfilPropioEditarForm(forms.Form):
     apellidos = forms.CharField(label='Apellidos', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control'}))
     cedula = forms.CharField(label='Número de Cédula', max_length=15, required=False, widget=forms.TextInput(attrs={'class': 'form-control'}))
     email = forms.EmailField(label='Correo Electrónico', required=False, widget=forms.EmailInput(attrs={'class': 'form-control'}))
-    foto = forms.ImageField(label='Fotografía de Perfil', required=False, widget=forms.ClearableFileInput(attrs={'class': 'form-control'}))
+    foto = OptimizedImageField(label='Fotografía de Perfil', required=False, widget=forms.ClearableFileInput(attrs={'class': 'form-control'}))
 
 
 class CambiarPasswordForm(forms.Form):

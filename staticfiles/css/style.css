@@ -196,6 +196,269 @@ h1, h2, h3, h4, h5, h6 {
   background-color: rgba(215, 25, 38, 0.04);
 }
 
+.header-icon-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  margin-left: auto;
+  padding-left: 1rem;
+}
+
+.header-icon-button {
+  display: inline-flex;
+  width: 30px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #68788f;
+  font-size: 1.12rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: none !important;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.header-icon-button:hover,
+.header-icon-button:focus-visible {
+  color: var(--color-red);
+  background: transparent !important;
+}
+
+.header-icon-button:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid rgba(215, 25, 38, 0.55);
+  outline-offset: 2px;
+}
+
+.header-icon-button .bi-list {
+  font-size: 1.35rem;
+}
+
+.language-icon-wrap {
+  position: relative;
+}
+
+.language-popover {
+  position: absolute;
+  z-index: 1100;
+  top: calc(100% + 8px);
+  right: -0.55rem;
+  width: 220px;
+  padding: 0.2rem 0;
+  border: 1px solid #e0e6ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+.language-popover[hidden] {
+  display: none;
+}
+
+.language-popover .gtranslate_wrapper {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.language-options {
+  width: 100%;
+}
+
+.language-option {
+  display: flex;
+  width: 100%;
+  min-height: 41px;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  background: transparent;
+  color: #475569;
+  text-align: left;
+  font: 600 0.82rem var(--font-main);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.language-option:last-child {
+  border-bottom: 0;
+}
+
+.language-option:hover,
+.language-option:focus-visible,
+.language-option[aria-selected="true"] {
+  background: #f4f7fb;
+  color: #18396d;
+}
+
+.language-option-code {
+  min-width: 24px;
+  color: #53647c;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+body.site-dark-mode {
+  color-scheme: dark;
+  --color-bg-page: #101827;
+  --color-bg-card: #172235;
+  --color-border: #334155;
+  --color-text-main: #f8fafc;
+  --color-text-body: #d5deeb;
+  --color-text-muted: #a6b4c7;
+  background: var(--color-bg-page);
+  color: var(--color-text-body);
+}
+
+body.site-dark-mode .navbar-institutional,
+body.site-dark-mode .card,
+body.site-dark-mode .modal-content,
+body.site-dark-mode .dropdown-menu,
+body.site-dark-mode .bg-white,
+body.site-dark-mode .gallery-photo-frame {
+  border-color: #334155 !important;
+  background-color: #172235 !important;
+  color: #d5deeb;
+}
+
+body.site-dark-mode h1,
+body.site-dark-mode h2,
+body.site-dark-mode h3,
+body.site-dark-mode h4,
+body.site-dark-mode h5,
+body.site-dark-mode h6,
+body.site-dark-mode .text-dark,
+body.site-dark-mode .nav-link,
+body.site-dark-mode .dropdown-item {
+  color: #e5edf8 !important;
+}
+
+body.site-dark-mode .text-muted,
+body.site-dark-mode .text-secondary {
+  color: #a6b4c7 !important;
+}
+
+body.site-dark-mode .bg-light,
+body.site-dark-mode .language-popover {
+  border-color: #334155 !important;
+  background-color: #202d42 !important;
+  color: #d5deeb;
+}
+
+body.site-dark-mode input,
+body.site-dark-mode select,
+body.site-dark-mode textarea {
+  border-color: #475569;
+  background-color: #172235;
+  color: #f8fafc;
+}
+
+body.site-dark-mode .header-icon-button {
+  color: #cbd5e1;
+}
+
+body.site-dark-mode .section-institutional,
+body.site-dark-mode .section-institutional.bg-subtle,
+body.site-dark-mode .public-gallery-page,
+body.site-dark-mode .bg-subtle {
+  background-color: #101827 !important;
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .navbar-collapse {
+  border-color: #334155 !important;
+  background: #172235 !important;
+}
+
+body.site-dark-mode .brand-title-main {
+  color: #f8fafc !important;
+}
+
+body.site-dark-mode .brand-title-sub {
+  color: #cbd5e1 !important;
+}
+
+body.site-dark-mode .section-heading-clean,
+body.site-dark-mode .public-news-title {
+  color: #f8fafc !important;
+}
+
+body.site-dark-mode .section-institutional p,
+body.site-dark-mode .section-institutional .text-secondary,
+body.site-dark-mode .section-institutional .text-muted {
+  color: #cbd5e1 !important;
+}
+
+body.site-dark-mode .gallery-photo-caption,
+body.site-dark-mode .public-news-article,
+body.site-dark-mode .public-news-footer,
+body.site-dark-mode .institutional-quote-card,
+body.site-dark-mode .quick-feature-card,
+body.site-dark-mode .faculty-tabs-container .nav-pills .nav-link {
+  border-color: #334155 !important;
+  background-color: #172235 !important;
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .institutional-quote-card p,
+body.site-dark-mode .quick-card-desc,
+body.site-dark-mode .quick-card-title,
+body.site-dark-mode .faculty-tabs-container .nav-pills .nav-link {
+  color: #dbe4f0 !important;
+}
+
+body.site-dark-mode .quick-card-icon {
+  background-color: #24344d;
+  color: #bfdbfe;
+}
+
+body.site-dark-mode .public-news-summary,
+body.site-dark-mode .public-news-content,
+body.site-dark-mode .public-news-date,
+body.site-dark-mode .public-news-backlink {
+  color: #dbe4f0 !important;
+}
+
+body.site-dark-mode .gallery-photo-caption h2,
+body.site-dark-mode .gallery-photo-caption h6,
+body.site-dark-mode .gallery-photo-caption span {
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .gallery-category-filters .btn-outline-primary {
+  border-color: #8295b0;
+  color: #dbeafe;
+}
+
+body.site-dark-mode .gallery-category-filters .btn-outline-primary:hover {
+  background-color: #254d8f;
+}
+
+body.site-dark-mode .important-notice-summary,
+body.site-dark-mode .public-news-type-noticia,
+body.site-dark-mode .public-news-type-comunicado {
+  background-color: #24344d;
+  color: #e2e8f0;
+}
+
+@media (max-width: 991.98px) {
+  .header-icon-tools {
+    gap: 0.72rem;
+    margin-left: auto;
+    padding-left: 0.5rem;
+  }
+}
+
 .navbar-institutional .dropdown-menu {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -663,8 +926,41 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .gallery-photo-container {
+  position: relative;
+  isolation: isolate;
   height: 220px;
   overflow: hidden;
+}
+
+/* Escudo institucional visible sobre las fotografías y avisos */
+.institutional-watermark,
+.gallery-photo-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.institutional-watermark::after,
+.gallery-photo-container::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  width: clamp(42px, 7vw, 72px);
+  aspect-ratio: 1;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78) url("../img/logo_antonio_ante.jpg") center / contain no-repeat;
+  box-shadow: 0 2px 9px rgba(12, 31, 61, 0.28);
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.institutional-watermark-compact::after {
+  right: 3px;
+  bottom: 3px;
+  width: 24px;
+  border-width: 1px;
 }
 
 .gallery-photo-container img {
@@ -856,6 +1152,17 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 auto;
   object-fit: contain;
   background: var(--color-navy-subtle);
+}
+
+.public-news-image-link {
+  position: relative;
+  display: table;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.public-news-image-link .public-news-image {
+  margin: 0;
 }
 
 .public-news-body {
@@ -1327,4 +1634,102 @@ h1, h2, h3, h4, h5, h6 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Dark theme surfaces and text contrast, kept at the end to override page styles. */
+body.site-dark-mode,
+body.site-dark-mode .section-institutional,
+body.site-dark-mode .section-institutional.bg-subtle,
+body.site-dark-mode .bg-subtle {
+  background-color: #101827 !important;
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .card,
+body.site-dark-mode .bg-white,
+body.site-dark-mode .institutional-quote-card,
+body.site-dark-mode .quick-feature-card,
+body.site-dark-mode .docente-item-card,
+body.site-dark-mode .academic-card-master,
+body.site-dark-mode .gallery-photo-frame,
+body.site-dark-mode .campus-showcase-frame,
+body.site-dark-mode .contact-request-card,
+body.site-dark-mode .public-news-article,
+body.site-dark-mode .public-news-footer,
+body.site-dark-mode .navbar-collapse {
+  border-color: #34445b !important;
+  background-color: #1a2638 !important;
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .docente-item-card[style] {
+  background-color: #1a2638 !important;
+}
+
+body.site-dark-mode h1,
+body.site-dark-mode h2,
+body.site-dark-mode h3,
+body.site-dark-mode h4,
+body.site-dark-mode h5,
+body.site-dark-mode h6,
+body.site-dark-mode .text-dark,
+body.site-dark-mode .section-heading-clean,
+body.site-dark-mode .quick-card-title,
+body.site-dark-mode .public-news-title,
+body.site-dark-mode .brand-title-main {
+  color: #f8fafc !important;
+}
+
+body.site-dark-mode p,
+body.site-dark-mode .text-secondary,
+body.site-dark-mode .text-muted,
+body.site-dark-mode .quick-card-desc,
+body.site-dark-mode .academic-bullets-list li,
+body.site-dark-mode .public-news-summary,
+body.site-dark-mode .public-news-content,
+body.site-dark-mode .public-news-date,
+body.site-dark-mode .public-news-backlink {
+  color: #cbd5e1 !important;
+}
+
+body.site-dark-mode .navbar-institutional,
+body.site-dark-mode .navbar-collapse,
+body.site-dark-mode .dropdown-menu,
+body.site-dark-mode .language-popover,
+body.site-dark-mode .modal-content,
+body.site-dark-mode .bg-light,
+body.site-dark-mode .public-news-footer {
+  background-color: #172235 !important;
+  color: #e2e8f0 !important;
+}
+
+body.site-dark-mode .dropdown-item:hover,
+body.site-dark-mode .nav-link:hover {
+  background-color: #24344d !important;
+  color: #fff !important;
+}
+
+body.site-dark-mode .quick-card-icon,
+body.site-dark-mode .docente-avatar-round {
+  background-color: #293a54 !important;
+  color: #dbeafe !important;
+}
+
+body.site-dark-mode input,
+body.site-dark-mode select,
+body.site-dark-mode textarea,
+body.site-dark-mode .form-control,
+body.site-dark-mode .form-select {
+  border-color: #475569 !important;
+  background-color: #111c2c !important;
+  color: #f1f5f9 !important;
+}
+
+body.site-dark-mode .form-control::placeholder,
+body.site-dark-mode textarea::placeholder {
+  color: #aebdd0 !important;
+}
+
+body.site-dark-mode .brand-title-sub {
+  color: #cbd5e1 !important;
 }

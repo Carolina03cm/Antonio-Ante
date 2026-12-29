@@ -174,7 +174,7 @@ def home(request):
     archivos_estaticos = ('about_campus', 'inicial', 'elemental', 'media', 'superior')
     versiones_imagenes = {}
     for nombre in archivos_estaticos:
-        ruta = finders.find(f'img/{nombre}.jpg')
+        ruta = finders.find(f'img/{nombre}.webp')
         if ruta:
             stat = os.stat(ruta)
             versiones_imagenes[nombre] = f'{stat.st_mtime_ns}-{stat.st_size}'

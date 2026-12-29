@@ -76,7 +76,7 @@
                         <td class="ps-4">
                             <div class="d-flex align-items-center gap-3 py-1">
                                 {% if u.perfil.foto %}
-                                    <img src="{{ u.perfil.foto.url }}" alt="{{ u.perfil.nombre_completo }}"
+                                    <img src="{{ u.perfil.foto.url }}" alt="{{ u.perfil.nombre_completo }}" loading="lazy" decoding="async"
                                          style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #18396D;">
                                 {% else %}
                                     <div style="width: 44px; height: 44px; border-radius: 50%; background: #18396D; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.95rem;">

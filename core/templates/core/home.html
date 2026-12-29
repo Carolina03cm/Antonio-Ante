@@ -49,6 +49,7 @@
         object-fit: cover;
         border-radius: .85rem;
     }
+    .important-notice-watermark { overflow: hidden; border-radius: .85rem; }
     .important-notice-close {
         display: inline-flex;
         width: 2.25rem;
@@ -307,7 +308,7 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-5">
                 <div class="campus-showcase-frame">
-                    <img src="{% static 'img/about_campus.jpg' %}?v={{ versiones_imagenes.about_campus }}" alt="Campus EEB Antonio Ante en Yaguachi">
+                    <img src="{% static 'img/about_campus.webp' %}?v={{ versiones_imagenes.about_campus }}" alt="Campus EEB Antonio Ante en Yaguachi" loading="lazy" decoding="async">
                 </div>
             </div>
 
@@ -461,7 +462,7 @@
                         <div class="docente-item-card flex-column align-items-center p-4 text-center border-top border-3 border-danger shadow-sm h-100 w-100" style="background: #ffffff; border-radius: 12px;">
                             <div class="mb-3 mx-auto" style="width: 90px; height: 90px; border-radius: 50%; overflow: hidden; border: 3px solid #18396D; box-shadow: 0 4px 12px rgba(24,57,109,0.15);">
                                 {% if d.foto %}
-                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                 {% else %}
                                     <div style="width:100%;height:100%;background:#18396D;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:bold;">
                                         {{ d.nombres|first|upper }}{{ d.apellidos|first|upper }}
@@ -494,7 +495,7 @@
                         <div class="docente-item-card">
                             <div class="docente-avatar-round overflow-hidden">
                                 {% if d.foto %}
-                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                 {% else %}
                                     <span class="fw-bold" style="font-size:0.95rem;">{{ d.nombres|first|upper }}{{ d.apellidos|first|upper }}</span>
                                 {% endif %}
@@ -521,7 +522,7 @@
                         <div class="docente-item-card">
                             <div class="docente-avatar-round overflow-hidden">
                                 {% if d.foto %}
-                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                 {% else %}
                                     <span class="fw-bold" style="font-size:0.95rem;">{{ d.nombres|first|upper }}{{ d.apellidos|first|upper }}</span>
                                 {% endif %}
@@ -561,7 +562,7 @@
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded border d-flex align-items-center gap-3">
                                 {% if d.foto %}
-                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--color-navy);flex-shrink:0;">
+                                    <img src="{{ d.foto.url }}" alt="{{ d.nombre_completo }}" loading="lazy" decoding="async" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--color-navy);flex-shrink:0;">
                                 {% else %}
                                     <div style="width:48px;height:48px;border-radius:50%;background:var(--color-navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.9rem;flex-shrink:0;">
                                         {{ d.nombres|first|upper }}{{ d.apellidos|first|upper }}
@@ -607,7 +608,7 @@
             <div class="col-md-6 col-lg-3">
                 <div class="academic-card-master">
                     <div class="academic-img-wrapper">
-                        {% if ofertas_imagenes.inicial %}<img src="{{ ofertas_imagenes.inicial.imagen.url }}?v={{ ofertas_imagenes.inicial.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/inicial.jpg' %}?v={{ versiones_imagenes.inicial }}"{% endif %} alt="Educación Inicial EEB Antonio Ante">
+                        {% if ofertas_imagenes.inicial %}<img src="{{ ofertas_imagenes.inicial.imagen.url }}?v={{ ofertas_imagenes.inicial.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/inicial.webp' %}?v={{ versiones_imagenes.inicial }}"{% endif %} alt="Educación Inicial EEB Antonio Ante" loading="lazy" decoding="async">
                         <span class="academic-age-pill">3 a 4 Años</span>
                     </div>
                     <div class="academic-body-master">
@@ -631,7 +632,7 @@
             <div class="col-md-6 col-lg-3">
                 <div class="academic-card-master">
                     <div class="academic-img-wrapper">
-                        {% if ofertas_imagenes.elemental %}<img src="{{ ofertas_imagenes.elemental.imagen.url }}?v={{ ofertas_imagenes.elemental.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/elemental.jpg' %}?v={{ versiones_imagenes.elemental }}"{% endif %} alt="Básica Elemental EEB Antonio Ante">
+                        {% if ofertas_imagenes.elemental %}<img src="{{ ofertas_imagenes.elemental.imagen.url }}?v={{ ofertas_imagenes.elemental.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/elemental.webp' %}?v={{ versiones_imagenes.elemental }}"{% endif %} alt="Básica Elemental EEB Antonio Ante" loading="lazy" decoding="async">
                         <span class="academic-age-pill">1.º a 4.º EGB</span>
                     </div>
                     <div class="academic-body-master">
@@ -655,7 +656,7 @@
             <div class="col-md-6 col-lg-3">
                 <div class="academic-card-master">
                     <div class="academic-img-wrapper">
-                        {% if ofertas_imagenes.media %}<img src="{{ ofertas_imagenes.media.imagen.url }}?v={{ ofertas_imagenes.media.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/media.jpg' %}?v={{ versiones_imagenes.media }}"{% endif %} alt="Básica Media EEB Antonio Ante">
+                        {% if ofertas_imagenes.media %}<img src="{{ ofertas_imagenes.media.imagen.url }}?v={{ ofertas_imagenes.media.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/media.webp' %}?v={{ versiones_imagenes.media }}"{% endif %} alt="Básica Media EEB Antonio Ante" loading="lazy" decoding="async">
                         <span class="academic-age-pill">5°, 6° y 7° EGB</span>
                     </div>
                     <div class="academic-body-master">
@@ -679,7 +680,7 @@
             <div class="col-md-6 col-lg-3">
                 <div class="academic-card-master">
                     <div class="academic-img-wrapper">
-                        {% if ofertas_imagenes.superior %}<img src="{{ ofertas_imagenes.superior.imagen.url }}?v={{ ofertas_imagenes.superior.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/superior.jpg' %}?v={{ versiones_imagenes.superior }}"{% endif %} alt="Básica Superior EEB Antonio Ante">
+                        {% if ofertas_imagenes.superior %}<img src="{{ ofertas_imagenes.superior.imagen.url }}?v={{ ofertas_imagenes.superior.actualizada|date:'U' }}"{% else %}<img src="{% static 'img/superior.webp' %}?v={{ versiones_imagenes.superior }}"{% endif %} alt="Básica Superior EEB Antonio Ante" loading="lazy" decoding="async">
                         <span class="academic-age-pill">8°, 9° y 10° EGB</span>
                     </div>
                     <div class="academic-body-master">
@@ -758,9 +759,13 @@
                 <div class="gallery-photo-frame">
                     <div class="gallery-photo-container">
                         {% if f.imagen %}
-                            <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}">
+                            <a href="{{ f.imagen.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir fotografía: {{ f.titulo }}">
+                                <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy" decoding="async">
+                            </a>
                         {% else %}
-                            <img src="{% static 'img/galeria_civica.jpg' %}" alt="{{ f.titulo }}">
+                            <a href="{% static 'img/galeria_civica.jpg' %}" target="_blank" rel="noopener noreferrer" aria-label="Abrir fotografía: {{ f.titulo }}">
+                                <img src="{% static 'img/galeria_civica.webp' %}" alt="{{ f.titulo }}" loading="lazy" decoding="async">
+                            </a>
                         {% endif %}
                     </div>
                     <div class="gallery-photo-caption">
@@ -919,7 +924,9 @@
                 <p class="text-muted text-center small mb-3">Publicado el {{ aviso_importante.fecha_publicacion|date:"d/m/Y" }}</p>
                 <div class="important-notice-summary mb-3">{{ aviso_importante.resumen }}</div>
                 {% if aviso_importante.imagen %}
-                    <img class="important-notice-image mb-3" src="{{ aviso_importante.imagen.url }}" alt="Imagen del aviso: {{ aviso_importante.titulo }}">
+                    <div class="institutional-watermark important-notice-watermark">
+                        <img class="important-notice-image mb-3" src="{{ aviso_importante.imagen.url }}" alt="Imagen del aviso: {{ aviso_importante.titulo }}" loading="lazy" decoding="async">
+                    </div>
                 {% endif %}
                 <div class="important-notice-content">{{ aviso_importante.contenido|truncatechars:500|linebreaksbr }}</div>
                 <div class="d-flex justify-content-center mt-4">
