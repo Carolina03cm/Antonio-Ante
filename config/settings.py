@@ -404,6 +404,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ==========================================================
 
 LOGIN_URL = "core:login"
+PASSWORD_RESET_TIMEOUT = 3 * 24 * 60 * 60
+PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "").strip().rstrip("/")
 
 LOGIN_REDIRECT_URL = "/admin/"
 

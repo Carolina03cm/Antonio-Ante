@@ -3,6 +3,8 @@ import re
 from django import forms
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import UploadedFile
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from .image_optimization import add_institutional_watermark, optimize_uploaded_image
 from .models import (
     NoticiaComunicado, FotoGaleria, DocentePersonal, MensajeContacto,
@@ -260,10 +262,10 @@ class UsuarioCrearForm(forms.Form):
     apellidos = forms.CharField(label='Dos apellidos', max_length=100, widget=forms.TextInput(attrs={
         'class': 'form-control', 'placeholder': 'Ej. Morán Sarate', 'id': 'id_apellidos'
     }))
-    cedula = forms.CharField(label='Número de Cédula (Contraseña temporal)', max_length=15, widget=forms.TextInput(attrs={
+    cedula = forms.CharField(label='Número de Cédula', max_length=15, widget=forms.TextInput(attrs={
         'class': 'form-control', 'placeholder': 'Ej. 0923456789'
-    }), help_text='La cédula se usará como su primera contraseña provisoria.')
-    email = forms.EmailField(label='Correo Electrónico', required=False, widget=forms.EmailInput(attrs={
+    }), help_text='Se guarda como dato de identificación y no se usará como contraseña.')
+    email = forms.EmailField(label='Correo Electrónico', required=True, widget=forms.EmailInput(attrs={
         'class': 'form-control', 'placeholder': 'correo@ejemplo.com'
     }))
     rol = forms.ChoiceField(label='Rol y Permisos', choices=PerfilUsuario.ROLES_CHOICES, initial='docente', widget=forms.Select(attrs={
@@ -301,7 +303,7 @@ class UsuarioCrearForm(forms.Form):
         user = User.objects.create_user(
             username=username,
             email=email,
-            password=cedula,
+            password=None,
             first_name=nombres.split()[0] if nombres else '',
             last_name=apellidos.split()[0] if apellidos else ''
         )
@@ -361,6 +363,14 @@ class CambiarPasswordForm(forms.Form):
             'id': 'id_confirmar_password'
         })
     )
+
+    def clean_nuevo_password(self):
+        password = self.cleaned_data['nuevo_password']
+        try:
+            validate_password(password)
+        except ValidationError as exc:
+            raise forms.ValidationError(exc.messages) from exc
+        return password
 
     def clean(self):
         cleaned_data = super().clean()

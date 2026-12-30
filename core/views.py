@@ -7,6 +7,10 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.template.loader import render_to_string
 from smtplib import SMTPException
 from email.mime.image import MIMEImage
@@ -606,10 +610,79 @@ def usuario_list(request):
     Lista todos los usuarios del sistema institucional y sus roles asignados.
     """
     usuarios = User.objects.all().select_related('perfil').order_by('-is_superuser', 'username')
-    credenciales_creadas = request.session.pop('usuario_credenciales_creadas', None)
+    # Descarta credenciales temporales guardadas por versiones anteriores.
+    request.session.pop('usuario_credenciales_creadas', None)
     return render(request, 'core/dashboard/usuario_list.html', {
         'usuarios': usuarios,
-        'credenciales_creadas': credenciales_creadas,
+    })
+
+
+def enviar_enlace_configuracion(request, user):
+    """Envía un enlace único para que la persona establezca su contraseña."""
+    if not all((settings.EMAIL_HOST, settings.EMAIL_HOST_USER,
+                settings.EMAIL_HOST_PASSWORD, settings.DEFAULT_FROM_EMAIL,
+                user.email)):
+        raise RuntimeError('El correo saliente no está configurado o falta el correo del usuario.')
+
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    base_url = settings.PUBLIC_SITE_URL
+    if not base_url and settings.IS_VERCEL:
+        vercel_host = (
+            os.getenv('VERCEL_PROJECT_PRODUCTION_URL')
+            or os.getenv('VERCEL_URL')
+        )
+        if vercel_host:
+            base_url = f'https://{vercel_host.removeprefix("https://").removeprefix("http://").rstrip("/")}'
+    if not base_url and settings.IS_VERCEL:
+        raise RuntimeError('Falta configurar PUBLIC_SITE_URL para enviar enlaces seguros.')
+    if not base_url:
+        base_url = request.build_absolute_uri('/').rstrip('/')
+
+    url = f"{base_url}{reverse('core:activar_cuenta', kwargs={'uidb64': uid, 'token': token})}"
+    nombre = user.get_full_name() or user.username
+    mensaje = (
+        f'Hola {nombre},\n\n'
+        'Tu cuenta del portal institucional está lista. Abre este enlace para '
+        'crear tu contraseña personal. El enlace vence en 3 días y solo puede '
+        'usarse una vez:\n\n'
+        f'{url}\n\n'
+        'Si no esperabas este mensaje, comunícate con la administración.'
+    )
+    email = EmailMultiAlternatives(
+        subject='Configura tu acceso al portal EEB Antonio Ante',
+        body=mensaje,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[user.email],
+    )
+    email.send(fail_silently=False)
+
+
+def activar_cuenta(request, uidb64, token):
+    """Valida el enlace de activación y permite establecer una contraseña."""
+    user = None
+    try:
+        user_id = force_str(urlsafe_base64_decode(uidb64))
+        candidate = User.objects.get(pk=user_id, is_active=True)
+        if default_token_generator.check_token(candidate, token):
+            user = candidate
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        pass
+
+    if user is None:
+        return render(request, 'core/configurar_cuenta.html', {'enlace_valido': False})
+
+    form = CambiarPasswordForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user.set_password(form.cleaned_data['nuevo_password'])
+        user.save(update_fields=['password'])
+        PerfilUsuario.objects.filter(user=user).update(debe_cambiar_password=False)
+        messages.success(request, 'Tu contraseña quedó configurada. Ya puedes iniciar sesión.')
+        return redirect('core:login')
+
+    return render(request, 'core/configurar_cuenta.html', {
+        'enlace_valido': True,
+        'form': form,
     })
 
 
@@ -619,19 +692,20 @@ def usuario_list(request):
 def usuario_create(request):
     """
     Crea un nuevo usuario institucional con username autogenerado (ej: amorans)
-    y contraseña temporal igual a su cédula.
+    y enlace por correo para que cada persona configure su contraseña.
     """
     if request.method == 'POST':
         form = UsuarioCrearForm(request.POST, request.FILES)
         if form.is_valid():
-            user = form.save()
-            request.session['usuario_credenciales_creadas'] = {
-                'username': user.username,
-                'password': form.cleaned_data['cedula'],
-                'nombre': f"{form.cleaned_data['nombres']} {form.cleaned_data['apellidos']}",
-            }
-            messages.success(request, f'La cuenta de @{user.username} fue creada.')
-            return redirect('core:usuario_list')
+            try:
+                with transaction.atomic():
+                    user = form.save()
+                    enviar_enlace_configuracion(request, user)
+            except Exception:
+                form.add_error(None, 'No se pudo enviar el enlace a esa dirección. La cuenta no se creó. El correo puede ser personal; revisa la configuración de envío SMTP del sitio.')
+            else:
+                messages.success(request, f'Se creó la cuenta de @{user.username} y se envió el enlace a {user.email}.')
+                return redirect('core:usuario_list')
     else:
         form = UsuarioCrearForm()
 
@@ -701,21 +775,30 @@ def usuario_edit(request, pk):
 @login_required
 @user_passes_test(es_administrador)
 @verificar_primer_cambio_clave
+@require_POST
 def usuario_reset_password(request, pk):
     """
-    Restablece la contraseña de un usuario al número de cédula y le obliga a cambiarla.
+    Envía un enlace seguro para volver a configurar la contraseña.
     """
     user_obj = get_object_or_404(User, pk=pk)
     perfil, _ = PerfilUsuario.objects.get_or_create(user=user_obj)
 
-    cedula = perfil.cedula or '12345678'
-    user_obj.set_password(cedula)
-    user_obj.save()
+    if not user_obj.email:
+        messages.error(request, 'Este usuario no tiene correo registrado. Agrégalo antes de reenviar el enlace.')
+        return redirect('core:usuario_edit', pk=user_obj.pk)
 
-    perfil.debe_cambiar_password = True
-    perfil.save()
+    try:
+        with transaction.atomic():
+            user_obj.set_unusable_password()
+            user_obj.save(update_fields=['password'])
+            perfil.debe_cambiar_password = True
+            perfil.save(update_fields=['debe_cambiar_password'])
+            enviar_enlace_configuracion(request, user_obj)
+    except Exception:
+        messages.error(request, 'No se pudo enviar el enlace. La contraseña actual no se modificó. El correo puede ser personal; revisa la configuración de envío SMTP del sitio.')
+        return redirect('core:usuario_list')
 
-    messages.success(request, f'La contraseña de @{user_obj.username} fue restablecida a su cédula ({cedula}). Se le pedirá cambiarla al ingresar.')
+    messages.success(request, f'Se envió un enlace para configurar la contraseña a {user_obj.email}.')
     return redirect('core:usuario_list')
 
 

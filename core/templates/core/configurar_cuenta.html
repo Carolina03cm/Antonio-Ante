@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Configurar acceso | EEB Antonio Ante{% endblock %}
+
+{% block content %}
+<section class="container py-5" style="max-width: 560px; min-height: 55vh;">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+        {% if not enlace_valido %}
+            <div class="text-center">
+                <i class="bi bi-link-45deg text-danger" style="font-size: 2.5rem;" aria-hidden="true"></i>
+                <h1 class="h4 fw-bold mt-2">Enlace no válido o vencido</h1>
+                <p class="text-muted">Solicita al administrador que envíe un enlace nuevo.</p>
+                <a class="btn btn-primary" href="{% url 'core:login' %}">Ir al inicio de sesión</a>
+            </div>
+        {% else %}
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-lock text-primary" style="font-size: 2.5rem;" aria-hidden="true"></i>
+                <h1 class="h4 fw-bold mt-2">Crea tu contraseña</h1>
+                <p class="text-muted mb-0">Elige una contraseña personal para acceder al portal.</p>
+            </div>
+
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for field in form %}
+                        {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="id_nuevo_password">Nueva contraseña</label>
+                    {{ form.nuevo_password }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" for="id_confirmar_password">Confirma la contraseña</label>
+                    {{ form.confirmar_password }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Guardar contraseña</button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

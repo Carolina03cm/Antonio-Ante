@@ -177,3 +177,4 @@ node_modules/
 
 .vercel
 .env*
+*.sqlite3.backup

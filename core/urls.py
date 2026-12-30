@@ -17,6 +17,7 @@ urlpatterns = [
     ), name='login'),
     path('logout/', views.user_logout, name='logout'),
     path('cambiar-password/', views.cambiar_password, name='cambiar_password'),
+    path('activar-cuenta/<uidb64>/<token>/', views.activar_cuenta, name='activar_cuenta'),
 
     # Portal Institucional / Dashboard Post-Login
     path('dashboard/', views.dashboard, name='dashboard'),
