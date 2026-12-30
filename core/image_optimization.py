@@ -99,7 +99,7 @@ def add_institutional_watermark(uploaded_file):
         result = InMemoryUploadedFile(
             output,
             field_name=None,
-            name=f'{stem}.webp',
+            name=f'{stem}-marca-institucional.webp',
             content_type='image/webp',
             size=output.getbuffer().nbytes,
             charset=None,

@@ -51,7 +51,6 @@ class FotoGaleria(models.Model):
     titulo = models.CharField('Título de la actividad', max_length=150)
     categoria = models.CharField('Categoría', max_length=30, choices=CATEGORIA_CHOICES, default='institucional')
     imagen = models.ImageField('Fotografía', upload_to='galeria/', max_length=500)
-    marca_agua_aplicada = models.BooleanField(default=False, editable=False)
     descripcion = models.CharField('Subtítulo o descripción', max_length=250, blank=True)
     fecha_subida = models.DateTimeField('Fecha de subida', auto_now_add=True)
     activa = models.BooleanField('Visible en la web', default=True)
@@ -64,13 +63,10 @@ class FotoGaleria(models.Model):
     def __str__(self):
         return f"{self.titulo} ({self.get_categoria_display()})"
 
-    def save(self, *args, **kwargs):
-        try:
-            if getattr(self.imagen.file, 'watermark_applied', False):
-                self.marca_agua_aplicada = True
-        except (AttributeError, ValueError):
-            pass
-        super().save(*args, **kwargs)
+    @property
+    def marca_agua_aplicada(self):
+        nombre_archivo = (self.imagen.name or '').casefold() if self.imagen else ''
+        return 'marca-institucional' in nombre_archivo
 
 
 class DocentePersonal(models.Model):
