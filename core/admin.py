@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db import models
 from django.utils.html import format_html
-from .forms import OptimizedImageField
+from .forms import OptimizedImageField, WatermarkedImageField
 from .models import (
     NoticiaComunicado, FotoGaleria, DocentePersonal, MensajeContacto,
     PerfilUsuario, CifrasInstitucionales, OfertaAcademica,
@@ -46,6 +46,9 @@ class NoticiaComunicadoAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
 
 @admin.register(FotoGaleria)
 class FotoGaleriaAdmin(OptimizeImageUploadsAdminMixin, admin.ModelAdmin):
+    formfield_overrides = {
+        models.ImageField: {'form_class': WatermarkedImageField},
+    }
     list_display = ('titulo', 'categoria', 'activa', 'fecha_subida', 'miniatura')
     list_filter = ('categoria', 'activa', 'fecha_subida')
     search_fields = ('titulo', 'descripcion')

@@ -3,7 +3,7 @@ import re
 from django import forms
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import UploadedFile
-from .image_optimization import optimize_uploaded_image
+from .image_optimization import add_institutional_watermark, optimize_uploaded_image
 from .models import (
     NoticiaComunicado, FotoGaleria, DocentePersonal, MensajeContacto,
     PerfilUsuario, CifrasInstitucionales,
@@ -24,6 +24,23 @@ class OptimizedImageField(forms.ImageField):
         cleaned = super().clean(data, initial)
         if isinstance(cleaned, UploadedFile):
             return optimize_uploaded_image(cleaned)
+        return cleaned
+
+
+class WatermarkedImageField(OptimizedImageField):
+    """Optimize and permanently watermark user-submitted gallery photos."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault(
+            'help_text',
+            'La foto se optimiza y se guarda con el logo institucional como marca de agua.',
+        )
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        cleaned = super().clean(data, initial)
+        if isinstance(cleaned, UploadedFile):
+            return add_institutional_watermark(cleaned)
         return cleaned
 
 def limpiar_texto(texto):
@@ -73,7 +90,7 @@ class FotoGaleriaForm(forms.ModelForm):
     class Meta:
         model = FotoGaleria
         fields = ['titulo', 'categoria', 'imagen', 'descripcion', 'activa']
-        field_classes = {'imagen': OptimizedImageField}
+        field_classes = {'imagen': WatermarkedImageField}
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Acto Cívico de Juramento'}),
             'categoria': forms.Select(attrs={'class': 'form-select'}),

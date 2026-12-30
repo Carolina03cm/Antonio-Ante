@@ -756,10 +756,10 @@
         <div class="row g-4">
             {% for f in galeria %}
             <div class="col-6 col-lg-3">
-                <div class="gallery-photo-frame">
+                <div class="gallery-photo-frame{% if not f.marca_agua_aplicada %} legacy-watermark{% endif %}">
                     <div class="gallery-photo-container">
                         {% if f.imagen %}
-                            <a class="gallery-preview-link" href="{{ f.imagen.url }}" data-watermarked-preview data-image-title="{{ f.titulo }}" aria-label="Abrir fotografía: {{ f.titulo }}">
+                            <a class="gallery-preview-link" href="{{ f.imagen.url }}" {% if f.marca_agua_aplicada %}target="_blank" rel="noopener noreferrer"{% else %}data-watermarked-preview data-image-title="{{ f.titulo }}"{% endif %} aria-label="Abrir fotografía: {{ f.titulo }}">
                                 <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy" decoding="async">
                             </a>
                         {% else %}

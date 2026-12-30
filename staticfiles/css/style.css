@@ -940,7 +940,7 @@ body.site-dark-mode .public-news-type-comunicado {
 }
 
 .institutional-watermark::after,
-.gallery-photo-container::after {
+.legacy-watermark .gallery-photo-container::after {
   content: "";
   position: absolute;
   z-index: 3;

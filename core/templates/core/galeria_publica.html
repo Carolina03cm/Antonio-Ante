@@ -38,9 +38,9 @@
             <div class="row g-3 g-md-4">
                 {% for foto in fotos %}
                 <div class="col-6 col-lg-4 col-xl-3">
-                    <article class="gallery-photo-frame h-100">
+                    <article class="gallery-photo-frame h-100{% if not foto.marca_agua_aplicada %} legacy-watermark{% endif %}">
                         <a class="gallery-photo-container d-block" href="{{ foto.imagen.url }}"
-                           data-watermarked-preview data-image-title="{{ foto.titulo }}"
+                           {% if foto.marca_agua_aplicada %}target="_blank" rel="noopener noreferrer"{% else %}data-watermarked-preview data-image-title="{{ foto.titulo }}"{% endif %}
                            aria-label="Abrir fotografía: {{ foto.titulo }}">
                             <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" loading="lazy" decoding="async">
                         </a>
